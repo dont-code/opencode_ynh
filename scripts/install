@@ -9,7 +9,6 @@ if [ "$exposure" = "web" ]; then
     validate_web_path "$path"
 fi
 
-ynh_app_setting_set --key=installer_url --value="$OPENCODE_INSTALL_URL"
 # Make every config-panel value readable on the first run, even when the admin
 # left an optional answer empty.
 ynh_app_setting_set --key=vpn_bind_address --value="${vpn_bind_address:-}"

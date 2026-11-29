@@ -1,9 +1,8 @@
 #!/bin/bash
 # Common variables and custom helpers shared by all app scripts.
 
-OPENCODE_INSTALL_URL="https://opencode.ai/v2/install"
-
-# Absolute path of the OpenCode binary installed by the official installer.
+# Absolute path of the OpenCode binary extracted from the release asset
+# declared in manifest.toml.
 opencode_bin_path() {
     printf '%s/.opencode/bin/opencode' "$data_dir"
 }
@@ -328,29 +327,25 @@ opencode_cli() {
         "$(opencode_bin_path)" "$@"
 }
 
-# Download the current OpenCode V2 release with the official installer.
-# The installer resolves the latest version from opencode.ai and handles
-# x86_64/arm64, glibc/musl and baseline CPU variants.
+# Install the OpenCode binary from the release asset declared in manifest.toml.
+# YunoHost prefetches the archive for the current architecture and checks its
+# sha256sum before running this script; ynh_setup_source simply installs it.
+# No script is ever downloaded or executed from the network.
 install_opencode_binary() {
-    ynh_script_progression "Downloading and installing the latest OpenCode release..."
+    ynh_script_progression "Installing the OpenCode binary from the declared release asset..."
 
-    mkdir -p "$data_dir/.opencode/bin"
-    chown -R "$app:$app" "$data_dir"
+    local binary binary_dir
+    binary=$(opencode_bin_path)
+    binary_dir=$(dirname "$binary")
 
-    ynh_exec_as_app env \
-        HOME="$data_dir" \
-        XDG_CONFIG_HOME="$data_dir/.config" \
-        XDG_DATA_HOME="$data_dir/.local/share" \
-        XDG_STATE_HOME="$data_dir/.local/state" \
-        XDG_CACHE_HOME="$data_dir/.cache" \
-        SHELL=/bin/bash \
-        bash -c 'curl -fsSL "$0" | bash -s -- --no-modify-path' "$OPENCODE_INSTALL_URL"
+    mkdir -p "$binary_dir"
+    ynh_setup_source --dest_dir="$binary_dir" --full_replace=1
 
-    local version
-    version=$(opencode_cli --version 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
-    [ -n "$version" ] || ynh_die "OpenCode was installed but its version could not be read."
+    [ -x "$binary" ] || ynh_die "The OpenCode binary was not extracted from the declared release asset."
+    chmod 755 "$binary"
+    chown "$app:$app" "$binary"
 
-    ynh_app_setting_set --key=opencode_version --value="$version"
+    ynh_app_setting_set --key=opencode_version --value="$(ynh_app_upstream_version)"
 }
 
 # Apply hostname/port/password to OpenCode's own service configuration.

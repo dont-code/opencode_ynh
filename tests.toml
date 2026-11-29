@@ -4,7 +4,7 @@ test_format = 1.0
 
 [default]
 
-    # The CI derives the standard install tests from the manifest. This app
-    # needs network access to fetch the latest OpenCode release and, in proxy
-    # mode, to create an OpenTunnel route.
+    # The CI derives the standard install tests from the manifest. YunoHost
+    # needs network access to download the release asset declared there and,
+    # in OpenTunnel mode, the app needs to create a tunnel route.
     # Keep the default arguments supplied by the manifest.

@@ -13,9 +13,12 @@ if [ "${exposure:-}" = "web" ] && [ "${path:-/}" != "/" ]; then
 fi
 
 ynh_app_setting_set --key=vpn_bind_address --value="${vpn_bind_address:-}"
+# Old packages stored the remote installer URL; it is no longer used.
+ynh_app_setting_delete --key=installer_url 2>/dev/null || true
 ynh_systemctl --service="$app" --action="stop" || true
 
-# The official installer always resolves the current upstream release.
+# YunoHost downloaded the release asset declared in the manifest and verified
+# its checksum before this script ran.
 install_opencode_binary
 configure_opencode_providers "${external_provider:-}" "${external_api_key:-}"
 

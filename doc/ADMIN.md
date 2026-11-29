@@ -21,23 +21,19 @@ The YunoHost webadmin tab **Apps → __APP__ → Config panel** has these action
 - **Security → Rotate service password** replaces the local OpenCode
   credential, refreshes the web proxy and restarts the service.
 
-The domain and path are **not** asked again in the config panel. Use the
-standard YunoHost app URL settings (**Apps → __APP__ → Change URL**) for them.
 In web mode the path must stay at `/`. OpenCode requests its assets
 (`/_assets/…`), API (`/api/…`) and service worker (`/sw.js`) from the domain
 root, so a subpath install loads the HTML but leaves the browser unable to
 fetch the JavaScript. Use a dedicated domain for each web instance.
 
-Changing exposure invalidates existing pairing links. The exposure action can
-also be called from the CLI:
+Changing exposure invalidates existing pairing links. The exposure action can also be called from the CLI:
 
 ```bash
 sudo yunohost app action run __APP__ remote_access.settings.apply_remote_access \
   --args "exposure=opentunnel"
 ```
 
-After switching to `opentunnel`, create a fresh one-time link either with the
-config-panel button or from the CLI:
+After switching to `opentunnel`, create a fresh one-time link either with the config-panel button or from the CLI:
 
 ```bash
 sudo yunohost app action run __APP__ remote_access.settings.pair_remote
@@ -84,11 +80,7 @@ Prefer the **Remote access** tab of the YunoHost config panel. From the CLI:
 
 ## Refresh providers and set the external API key
 
-Install, upgrade and restore detect an installed YunoHost Ollama app and write
-the combined provider config to
-`__DATA_DIR__/.config/opencode/ynh-ollama.json`. Use the **Providers** tab of
-the YunoHost config panel to re-detect local providers or to change the external
-provider/API key at any time. The equivalent CLI commands are:
+Install, upgrade and restore detect an installed YunoHost Ollama app and write the combined provider config to `__DATA_DIR__/.config/opencode/ynh-ollama.json`. Use the **Providers** tab of the YunoHost config panel to re-detect local providers or to change the external provider/API key at any time. The equivalent CLI commands are:
 
 ```bash
 sudo yunohost app action run __APP__ providers.actions.refresh_providers
@@ -99,14 +91,3 @@ sudo yunohost app action run __APP__ providers.external.apply_providers \
 The generated file is loaded via `OPENCODE_CONFIG`, so any `opencode.json` or
 `opencode.jsonc` you manage yourself is preserved. It is owned by the app user
 with mode `0600` because it contains the API key.
-
-## Update OpenCode
-
-YunoHost upgrades re-run the official installer and fetch the latest release:
-
-```bash
-sudo yunohost app upgrade __APP__
-```
-
-You can also update only the binary with `opencode upgrade` as the app user,
-but a package upgrade will replace it again with the current upstream release.

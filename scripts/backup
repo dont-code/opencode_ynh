@@ -7,8 +7,8 @@ source /usr/share/yunohost/helpers
 ynh_print_info "Declaring files to be backed up..."
 
 # Back up OpenCode's configuration, sessions database and service registration.
-# The downloaded binary under $data_dir/.opencode/bin is intentionally not
-# backed up: it is re-downloaded by install_opencode_binary on restore.
+# The binary under $data_dir/.opencode/bin is intentionally not backed up:
+# restore reinstalls it from the release asset declared in manifest.toml.
 ynh_backup "$data_dir/.config"
 ynh_backup "$data_dir/.local/share/opencode"
 ynh_backup "$data_dir/.local/state/opencode"

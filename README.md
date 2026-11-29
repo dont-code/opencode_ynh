@@ -3,9 +3,11 @@
 A [YunoHost](https://yunohost.org/) v2 application package for
 [OpenCode](https://opencode.ai/), the open-source AI coding agent.
 
-The package downloads the **latest OpenCode V2 release** with the official
-installer at install/upgrade time, runs it as a dedicated system user under
-systemd, and lets the administrator choose how it is reached. If the YunoHost
+The package installs the **OpenCode release declared in `manifest.toml`**
+(currently v2.4.2). YunoHost downloads the architecture-specific tarball and
+verifies its SHA-256 checksum before the app scripts run; no remote installer
+script is ever executed. OpenCode runs as a dedicated system user under
+systemd, and the administrator chooses how it is reached. If the YunoHost
 **Ollama** app is already installed, OpenCode is automatically configured to use
 its local OpenAI-compatible API. An optional external provider (OpenAI,
 Anthropic or Mistral) can be configured at install time with its API key and
@@ -51,17 +53,21 @@ Answer the install questions:
 - `conf/systemd.service` — systemd unit template running `opencode serve --service` and loading the generated provider config file.
 - `assets/logo.png` — upstream OpenCode icon applied to the YunoHost app tile (replaceable in the standard Permissions panel).
 - `doc/` — text shown in the YunoHost admin interface.
-- `scripts/_common.sh` — shared helpers, including the latest-release installer.
+- `scripts/_common.sh` — shared helpers, including installation of the binary
+  from the manifest-declared release asset with `ynh_setup_source`.
 
 ## Notes for maintainers
 
-- The downloader uses `https://opencode.ai/v2/install`, which resolves the
-  current V2 release from `opencode.ai`. The manifest version (`2.3.2~ynh11`)
-  describes the *package*, not the upstream binary; bump it when the package
-  changes so YunoHost offers an upgrade.
+- The release tarballs are declared in `[resources.sources.main]` of
+  `manifest.toml` for `amd64` and `arm64`, with their SHA-256 checksums.
+  YunoHost prefetches and verifies the right archive on install/upgrade, and
+  `ynh_setup_source` extracts the single `opencode` binary from it. The
+  `autoupdate` metadata lets YunoHost's autoupdater bump the URLs, checksums
+  and upstream version when a new release is published. The `~ynhN` suffix is
+  for package changes only.
 - Binary state, sessions, service config and logs live under `$data_dir`
   (`/home/yunohost.app/opencode` by default). The binary itself is not backed
-  up; it is re-downloaded on restore.
+  up; restore reinstalls it from the declared release asset.
 - `opencode serve --service --hostname <bind> --port <port>` is used instead of a detached `opencode service
   start` so systemd supervises a foreground process. The bind address and port
   come from the install answers/YunoHost port resource; the password and

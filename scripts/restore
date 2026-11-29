@@ -14,7 +14,8 @@ ynh_restore "$data_dir/.local/share/opencode" || true
 ynh_restore "$data_dir/.local/state/opencode" || true
 chown -R "$app:$app" "$data_dir"
 
-# The binary is not part of the backup; fetch the current release if needed.
+# The binary is not part of the backup; reinstall it from the manifest-declared
+# release asset if needed.
 if [ ! -x "$(opencode_bin_path)" ]; then
     install_opencode_binary
 fi
