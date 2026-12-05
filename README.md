@@ -3,17 +3,17 @@
 A [YunoHost](https://yunohost.org/) v2 application package for
 [OpenCode](https://opencode.ai/), the open-source AI coding agent.
 
-The package installs the **OpenCode release declared in `manifest.toml`**
-(currently v2.4.2). YunoHost downloads the architecture-specific tarball and
-verifies its SHA-256 checksum before the app scripts run; no remote installer
-script is ever executed. OpenCode runs as a dedicated system user under
-systemd, and the administrator chooses how it is reached. If the YunoHost
-**Ollama** app is already installed, OpenCode is automatically configured to use
-its local OpenAI-compatible API. An optional external provider (OpenAI,
-Anthropic or Mistral) can be configured at install time with its API key and
-combined with local Ollama. A YunoHost config panel can re-detect providers,
-change the external provider/key, switch the exposure mode between `web`,
+YunoHost downloads the architecture-specific tarball and verifies its SHA-256 checksum before the app scripts run.
+- Admin can select whether the Web UI, opentunnel or only local interfaces are allowed.
+- One can then use the Opencode mobile app to pilot its self hosted opencode agents
+- If the YunoHost **Ollama** app is already installed, OpenCode is automatically configured to use
+its local OpenAI-compatible API.
+- An optional external provider (OpenAI, Anthropic or Mistral) can be configured at install time with its API key and
+combined with local Ollama.
+- A YunoHost config panel can re-detect providers, change the external provider/key, switch the exposure mode between `web`,
 `opentunnel` and `vpn`, and create an OpenTunnel pairing link/QR at any time.
+- No remote installer script is ever executed.
+- OpenCode runs as a dedicated system user under systemd and the administrator chooses how it is reached.
 
 | Mode | What it does |
 | --- | --- |
@@ -32,7 +32,7 @@ change the external provider/key, switch the exposure mode between `web`,
 From the YunoHost webadmin, install this repository, or from the CLI:
 
 ```bash
-sudo yunohost app install /home/papou/devs/opencode-ynh
+sudo yunohost app install https://github.com/dont-code/opencode_ynh
 ```
 
 Answer the install questions:
