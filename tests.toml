@@ -8,3 +8,14 @@ test_format = 1.0
     # needs network access to download the release asset declared there and,
     # in OpenTunnel mode, the app needs to create a tunnel route.
     # Keep the default arguments supplied by the manifest.
+
+    [default.curl_tests.web_ui]
+    path = "/"
+    logged_on_sso = true
+    expect_return_code = 200
+
+    [default.curl_tests.api_info]
+    path = "/api/info"
+    logged_on_sso = true
+    expect_return_code = 200
+    expect_content = "version"
