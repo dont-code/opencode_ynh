@@ -207,6 +207,9 @@ configure_opencode_providers() {
     config_dir=$(opencode_config_dir)
     config_file=$(opencode_ynh_config_path)
     mkdir -p "$config_dir"
+    # The script runs as root; OpenCode runs as the app user and must be able
+    # to write its own service.json in this directory.
+    chown "$app:$app" "$data_dir/.config" "$config_dir"
 
     external_provider="$arg_provider"
     [ -n "$external_provider" ] || external_provider=$(ynh_app_setting_get --key=external_provider 2>/dev/null || true)
@@ -338,12 +341,18 @@ install_opencode_binary() {
     binary=$(opencode_bin_path)
     binary_dir=$(dirname "$binary")
 
-    mkdir -p "$binary_dir"
+    mkdir -p "$binary_dir" \
+        "$data_dir/.config/opencode" \
+        "$data_dir/.local/share" \
+        "$data_dir/.local/state" \
+        "$data_dir/.cache"
     ynh_setup_source --dest_dir="$binary_dir" --full_replace=1
 
     [ -x "$binary" ] || ynh_die "The OpenCode binary was not extracted from the declared release asset."
     chmod 755 "$binary"
-    chown "$app:$app" "$binary"
+    # The binary and OpenCode's XDG directories are owned by the app user;
+    # OpenCode writes service.json under .config/opencode at runtime.
+    chown -R "$app:$app" "$data_dir/.opencode" "$data_dir/.config" "$data_dir/.local" "$data_dir/.cache"
 
     ynh_app_setting_set --key=opencode_version --value="$(ynh_app_upstream_version)"
 }
